@@ -1,0 +1,80 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Uploads and data files
+uploads/
+data/qdrant_db/
+sample_images/
+
+# Logs and databases
+*.log
+*.sqlite
+*.sqlite3
+*.db
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Jupyter notebooks
+.ipynb_checkpoints/
+
+# Model files
+*.h5
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.onnx
+*.tflite
+*.pb
+*.joblib
+
+# Audio/video files
+*.mp3
+*.wav
+*.webm
+*.mp4
+*.avi
+*.mov
+
+# Backup files
+*.bak
+*.backup
+
+# Distribution files
+dist/
+build/
+*.egg-info/
+*.egg
+
+# Test coverage
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/

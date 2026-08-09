@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI System Flow</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+  <div class="flow-wrap">
+    <header class="header">
+      <h1 class="title">Multi-Agent Medical Pipeline</h1>
+      <p class="subtitle">Real-time visual interpreter of routing, agents, and validation flow</p>
+    </header>
+
+    <section class="pipeline" id="pipeline">
+      <svg class="connectors" id="connectors" aria-hidden="true">
+        <defs>
+          <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <polygon points="0 0, 8 4, 0 8" fill="#94a3b8"></polygon>
+          </marker>
+        </defs>
+      </svg>
+
+      <div class="section section-top" id="section-input">
+        <div class="node node-io node-idle" id="input" data-node="input">
+          <div class="node-title">User Input</div>
+          <div class="node-subtitle">Text / Image</div>
+          <div class="status-dot"></div>
+        </div>
+      </div>
+
+      <div class="section section-router" id="section-router">
+        <div class="node node-io node-idle" id="router" data-node="router">
+          <div class="node-title">Router LLM</div>
+          <div class="node-subtitle">LLM: o4-mini</div>
+          <div class="status-dot"></div>
+        </div>
+      </div>
+
+      <div class="section section-lanes" id="section-lanes">
+        <div class="lane" id="lane-text">
+          <div class="lane-title">Text Pipeline</div>
+          <div class="node node-agent node-idle" id="rag" data-node="rag">
+            <div class="node-title">RAG Agent</div>
+            <div class="node-subtitle">Retrieval + LLM synthesis</div>
+            <div class="status-dot"></div>
+          </div>
+          <div class="node node-model node-idle" id="confidence" data-node="confidence">
+            <div class="node-title">Confidence Check</div>
+            <div class="node-subtitle">Threshold-based routing</div>
+            <div class="status-dot"></div>
+          </div>
+
+          <div class="confidence-branches" id="confidence-branches">
+            <div class="confidence-split-grid">
+              <div class="branch-col confidence-col-high">
+                <div class="branch-label branch-label-high" id="hint-high">High Confidence</div>
+                <div class="node node-model node-idle" id="vector_retrieval" data-node="vector_retrieval">
+                  <div class="node-title">Vector DB</div>
+                  <div class="node-subtitle">Qdrant · HF embeddings</div>
+                  <div class="status-dot"></div>
+                </div>
+              </div>
+              <div class="branch-col confidence-col-low">
+                <div class="branch-label branch-label-low" id="hint-low">Low Confidence</div>
+                <div class="node node-agent node-idle" id="web_search" data-node="web_search">
+                  <div class="node-title">Web Search Agent</div>
+                  <div class="node-subtitle">External API (Tavily / Web)</div>
+                  <div class="status-dot"></div>
+                </div>
+              </div>
+            </div>
+            <div class="confidence-merge-row">
+              <div class="node node-io node-idle" id="text_output" data-node="text_output">
+                <div class="node-title">Text Output</div>
+                <div class="node-subtitle">Pathology classification</div>
+                <div class="status-dot"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lane" id="lane-image">
+          <div class="lane-title">Image Analysis Pipeline</div>
+          <div class="node node-model node-idle" id="image_type_detection" data-node="image_type_detection">
+            <div class="node-title">Image Type Detection</div>
+            <div class="node-subtitle">MRI / X-ray / Skin</div>
+            <div class="status-dot"></div>
+          </div>
+
+          <div class="multi-row" id="image-branches">
+            <div class="branch-col">
+              <div class="node node-agent node-idle" id="brain_tumor" data-node="brain_tumor">
+                <div class="node-title">Brain Tumor Agent</div>
+                <div class="node-subtitle">Model: EfficientNet · PyTorch</div>
+                <div class="status-dot"></div>
+              </div>
+              <div class="node node-model node-idle" id="brain_model" data-node="brain_model">
+                <div class="node-title">EfficientNet</div>
+                <div class="node-subtitle">Feature extraction model</div>
+                <div class="status-dot"></div>
+              </div>
+              <div class="node node-io node-idle" id="brain_prediction" data-node="brain_prediction">
+                <div class="node-title">Prediction</div>
+                <div class="node-subtitle">Pathology classification</div>
+                <div class="status-dot"></div>
+              </div>
+            </div>
+
+            <div class="branch-col">
+              <div class="node node-agent node-idle" id="chest_xray" data-node="chest_xray">
+                <div class="node-title">Chest X-ray Agent</div>
+                <div class="node-subtitle">Model: DenseNet121 · TorchXRayVision</div>
+                <div class="status-dot"></div>
+              </div>
+              <div class="node node-model node-idle" id="chest_model" data-node="chest_model">
+                <div class="node-title">DenseNet</div>
+                <div class="node-subtitle">Radiology backbone</div>
+                <div class="status-dot"></div>
+              </div>
+              <div class="node node-io node-idle" id="chest_prediction" data-node="chest_prediction">
+                <div class="node-title">Prediction</div>
+                <div class="node-subtitle">Pathology classification</div>
+                <div class="status-dot"></div>
+              </div>
+            </div>
+
+            <div class="branch-col">
+              <div class="node node-agent node-idle" id="skin" data-node="skin">
+                <div class="node-title">Skin Lesion Agent</div>
+                <div class="node-subtitle">Segmentation Model</div>
+                <div class="status-dot"></div>
+              </div>
+              <div class="node node-model node-idle" id="skin_model" data-node="skin_model">
+                <div class="node-title">U-Net</div>
+                <div class="node-subtitle">Segmentation model</div>
+                <div class="status-dot"></div>
+              </div>
+              <div class="node node-io node-idle" id="skin_segmentation" data-node="skin_segmentation">
+                <div class="node-title">Segmentation</div>
+                <div class="node-subtitle">Mask overlay output</div>
+                <div class="status-dot"></div>
+              </div>
+              <div class="node node-io node-idle" id="skin_mask" data-node="skin_mask">
+                <div class="node-title">Mask</div>
+                <div class="node-subtitle">Generated lesion mask</div>
+                <div class="status-dot"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="node node-io node-idle" id="image_pipeline_output" data-node="image_pipeline_output">
+            <div class="node-title">Image Output</div>
+            <div class="node-subtitle">Unified visual findings</div>
+            <div class="status-dot"></div>
+          </div>
+        </div>
+
+        <div class="lane" id="lane-conversation">
+          <div class="lane-title">Conversation</div>
+          <div class="node node-agent node-idle" id="conversation" data-node="conversation">
+            <div class="node-title">Conversation Agent</div>
+            <div class="node-subtitle">General assistance</div>
+            <div class="status-dot"></div>
+          </div>
+          <div class="node node-io node-idle" id="conversation_output" data-node="conversation_output">
+            <div class="node-title">Conversation Output</div>
+            <div class="node-subtitle">Contextual response draft</div>
+            <div class="status-dot"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section section-formatter" id="section-formatter">
+        <div class="node node-model node-idle" id="formatter" data-node="formatter">
+          <div class="node-title">LLM Response Formatter</div>
+          <div class="node-subtitle">Context-aware response synthesis</div>
+          <div class="status-dot"></div>
+        </div>
+      </div>
+
+      <div class="section section-validation" id="section-validation">
+        <div class="node node-validation node-idle" id="validation" data-node="validation">
+          <div class="node-title">Human Validation</div>
+          <div class="node-subtitle">User feedback loop</div>
+          <div class="status-dot"></div>
+        </div>
+      </div>
+
+      <div class="section section-output" id="section-output">
+        <div class="node node-io node-idle" id="output" data-node="output">
+          <div class="node-title">Final Output</div>
+          <div class="node-subtitle">Delivered to UI</div>
+          <div class="status-dot"></div>
+        </div>
+      </div>
+    </section>
+
+  <script>
+    const nodeStateMap = {
+      'INPUT': 'input',
+      'USER_INPUT': 'input',
+      'ROUTER': 'router',
+      'ROUTING': 'router',
+      'RAG_AGENT': 'rag',
+      'BRAIN_TUMOR_AGENT': 'brain_tumor',
+      'CHEST_XRAY_AGENT': 'chest_xray',
+      'SKIN_LESION_AGENT': 'skin',
+      'CONVERSATION_AGENT': 'conversation',
+      'VALIDATION': 'validation',
+      'IMAGE_TYPE_DETECTION': 'image_type_detection',
+      'OUTPUT': 'output',
+      'CONFIDENCE': 'confidence',
+      'WEB_SEARCH_PROCESSOR_AGENT': 'web_search',
+      'WEB_SEARCH_AGENT': 'web_search'
+    };
+
+    const nodeEmojis = {
+      'INPUT': '📩',
+      'ROUTER': '🔀',
+      'ROUTING': '🔀',
+      'RAG_AGENT': '📚',
+      'BRAIN_TUMOR_AGENT': '🧠',
+      'CHEST_XRAY_AGENT': '🫁',
+      'SKIN_LESION_AGENT': '🧴',
+      'CONVERSATION_AGENT': '💬',
+      'CONFIDENCE': '📊',
+      'WEB_SEARCH_PROCESSOR_AGENT': '🌐',
+      'WEB_SEARCH_AGENT': '🌐',
+      'IMAGE_TYPE_DETECTION': '🖼',
+      'VALIDATION': '✅',
+      'OUTPUT': '📤'
+    };
+
+    const stateColors = {
+      'idle': { bg: '#f3f4f6', dot: '#9ca3af', label: 'Idle' },
+      'active': { bg: '#dbeafe', dot: '#3b82f6', label: 'Active', animation: 'pulse' },
+      'success': { bg: '#dcfce7', dot: '#22c55e', label: 'Success' },
+      'error': { bg: '#fee2e2', dot: '#ef4444', label: 'Error' }
+    };
+
+    let ws = null;
+    const nodeTooltipTimers = new Map();
+    let currentSessionId = null;
+    let syntheticSessionCounter = 0;
+    const activeNodes = new Set();
+    const activeEdges = new Set();
+    let activeBranch = null;
+    /** After terminal OUTPUT, non-path nodes return to full opacity while path stays green. */
+    let sessionPathComplete = false;
+
+    /** DOM ids that receive WebSocket flow events (have an entry in nodeStateMap). */
+    const backendMappedDomIds = new Set(Object.values(nodeStateMap));
+
+    function isFrontendOnlyNodeId(nodeId) {
+      return !backendMappedDomIds.has(nodeId);
+    }
+
+    const connectorPairs = [
+      ['input', 'router'],
+      ['router', 'rag'],
+      ['router', 'image_type_detection'],
+      ['router', 'conversation'],
+      ['rag', 'confidence'],
+      ['confidence', 'vector_retrieval', 'high'],
+      ['vector_retrieval', 'text_output', 'high'],
+      ['confidence', 'web_search', 'low'],
+      ['web_search', 'text_output', 'low'],
+      ['image_type_detection', 'brain_tumor'],
+      ['image_type_detection', 'chest_xray'],
+      ['image_type_detection', 'skin'],
+      ['brain_tumor', 'brain_model'],
+      ['brain_model', 'brain_prediction'],
+      ['chest_xray', 'chest_model'],
+      ['chest_model', 'chest_prediction'],
+      ['skin', 'skin_model'],
+      ['skin_model', 'skin_segmentation'],
+      ['skin_segmentation', 'skin_mask'],
+      ['brain_prediction', 'image_pipeline_output'],
+      ['chest_prediction', 'image_pipeline_output'],
+      ['skin_mask', 'image_pipeline_output'],
+      ['conversation', 'conversation_output'],
+      ['text_output', 'formatter'],
+      ['image_pipeline_output', 'formatter'],
+      ['conversation_output', 'formatter'],
+      ['formatter', 'validation'],
+      ['validation', 'output']
+    ];
+
+    function drawConnectors() {
+      const pipeline = document.getElementById('pipeline');
+      const svg = document.getElementById('connectors');
+      if (!pipeline || !svg) return;
+
+      const pipelineRect = pipeline.getBoundingClientRect();
+      svg.setAttribute('viewBox', `0 0 ${pipelineRect.width} ${pipelineRect.height}`);
+      svg.innerHTML = `
+        <defs>
+          <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <polygon points="0 0, 8 4, 0 8" fill="#94a3b8"></polygon>
+          </marker>
+        </defs>
+      `;
+
+      for (const [fromId, toId, type] of connectorPairs) {
+        const fromEl = document.getElementById(fromId);
+        const toEl = document.getElementById(toId);
+        if (!fromEl || !toEl) continue;
+
+        const fromRect = fromEl.getBoundingClientRect();
+        const toRect = toEl.getBoundingClientRect();
+
+        const x1 = fromRect.left + fromRect.width / 2 - pipelineRect.left;
+        const y1 = fromRect.top + fromRect.height - pipelineRect.top;
+        const x2 = toRect.left + toRect.width / 2 - pipelineRect.left;
+        const y2 = toRect.top - pipelineRect.top;
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.classList.add('connector');
+        path.setAttribute('data-conn', `${fromId}->${toId}`);
+        if (type === 'high') path.classList.add('branch-high');
+        if (type === 'low') path.classList.add('branch-low');
+
+        const midY = y1 + (y2 - y1) * 0.5;
+        const d = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
+        path.setAttribute('d', d);
+        path.setAttribute('marker-end', 'url(#arrowhead)');
+        svg.appendChild(path);
+      }
+
+      applyPathFocus();
+    }
+
+    function resolveSessionId(event) {
+      if (event.session_id) return String(event.session_id);
+      if (event.sessionId) return String(event.sessionId);
+      if (event.session) return String(event.session);
+      return null;
+    }
+
+    function resetSessionState() {
+      currentSessionId = null;
+      activeNodes.clear();
+      activeEdges.clear();
+      activeBranch = null;
+      sessionPathComplete = false;
+      clearBranchHighlights();
+      clearAllTooltips();
+
+      document.querySelectorAll('.node').forEach((node) => {
+        node.classList.remove('node-active', 'node-success', 'node-error', 'path-active', 'path-dim', 'path-green');
+        node.classList.add('node-idle');
+        const dot = node.querySelector('.status-dot');
+        if (dot) {
+          dot.classList.remove('pulse');
+          dot.style.background = '#9ca3af';
+        }
+      });
+
+      document.querySelectorAll('.connector').forEach((c) => {
+        c.classList.remove('active-connector', 'branch-active', 'path-active-edge', 'path-dim-edge', 'is-dim');
+      });
+
+      document.getElementById('hint-high')?.classList.remove('hint-active');
+      document.getElementById('hint-low')?.classList.remove('hint-active');
+    }
+
+    function startNewSession(sessionId) {
+      resetSessionState();
+      currentSessionId = sessionId || `session-${++syntheticSessionCounter}`;
+    }
+
+    function addActiveNode(nodeId) {
+      if (!nodeId) return;
+      activeNodes.add(nodeId);
+    }
+
+    function addIncomingActiveEdges(nodeId) {
+      document.querySelectorAll(`.connector[data-conn$="->${nodeId}"]`).forEach((el) => {
+        activeEdges.add(el.getAttribute('data-conn'));
+      });
+    }
+
+    function applyPathFocus() {
+      const inSession = activeNodes.size > 0;
+
+      document.querySelectorAll('.node').forEach((node) => {
+        const id = node.id;
+        const onGreenPath = node.classList.contains('path-green');
+        const onActiveSet = activeNodes.has(id);
+        const onPath = sessionPathComplete ? onGreenPath : onActiveSet || onGreenPath;
+
+        node.classList.remove('path-active', 'path-dim');
+
+        if (sessionPathComplete) {
+          if (onPath) node.classList.add('path-active');
+          return;
+        }
+
+        if (inSession) {
+          node.classList.add(onPath ? 'path-active' : 'path-dim');
+        }
+      });
+
+      document.querySelectorAll('.connector').forEach((edge) => {
+        const conn = edge.getAttribute('data-conn');
+        const onPathEdge = activeEdges.has(conn);
+        edge.classList.remove('path-active-edge', 'path-dim-edge');
+
+        if (sessionPathComplete) {
+          if (onPathEdge) edge.classList.add('path-active-edge');
+          return;
+        }
+
+        if (inSession) {
+          edge.classList.add(onPathEdge ? 'path-active-edge' : 'path-dim-edge');
+        }
+      });
+    }
+
+    function markPathGreen() {
+      activeNodes.forEach((id) => {
+        const node = document.getElementById(id);
+        if (!node) return;
+        node.classList.add('path-green');
+      });
+      propagateFrontendOnlyPathGreen();
+    }
+
+    /**
+     * Frontend-only nodes never get WebSocket events; they still follow a parent on the graph.
+     * When an upstream (backend-mapped) node is on the green path, paint immediate FE children
+     * green, and repeat for chains of FE-only nodes (e.g. agent → output → formatter).
+     */
+    function connectorBranchType(fromId, toId) {
+      for (const pair of connectorPairs) {
+        if (pair[0] === fromId && pair[1] === toId) return pair[2];
+      }
+      return undefined;
+    }
+
+    function propagateFrontendOnlyPathGreen() {
+      const feChildEdges = [];
+      for (const pair of connectorPairs) {
+        const fromId = pair[0];
+        const toId = pair[1];
+        if (isFrontendOnlyNodeId(toId)) feChildEdges.push([fromId, toId]);
+      }
+      let changed = true;
+      while (changed) {
+        changed = false;
+        const greenParentIds = new Set(
+          [...document.querySelectorAll('.node.path-green')].map((el) => el.id)
+        );
+        for (const [fromId, toId] of feChildEdges) {
+          if (!greenParentIds.has(fromId)) continue;
+          const branchTag = connectorBranchType(fromId, toId);
+          if (
+            (branchTag === 'high' || branchTag === 'low') &&
+            !activeEdges.has(`${fromId}->${toId}`)
+          ) {
+            continue;
+          }
+          const child = document.getElementById(toId);
+          if (!child || child.classList.contains('path-green')) continue;
+          child.classList.add('path-green');
+          changed = true;
+        }
+      }
+    }
+
+    function initWebSocket() {
+      const wsUrl = "ws://localhost:8000/ws/flow";
+      console.log(`Connecting to WebSocket: ${wsUrl}`);
+
+      ws = new WebSocket(wsUrl);
+
+      ws.onopen = () => {
+        console.log('WebSocket connected');
+        displayMessage('System', 'Connected to event stream', 'info');
+      };
+
+      ws.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          handleEvent(data);
+        } catch (err) {
+          console.error('Failed to parse event:', err);
+        }
+      };
+
+      ws.onerror = (error) => {
+        console.error('WebSocket error:', error);
+        displayMessage('System', 'Event stream error', 'error');
+      };
+
+      ws.onclose = () => {
+        console.log('WebSocket closed');
+        displayMessage('System', 'Disconnected from event stream', 'warning');
+        resetVisualizationState();
+        // Attempt reconnect after 3 seconds
+        setTimeout(initWebSocket, 3000);
+      };
+    }
+
+    function handleEvent(event) {
+      const { node, status, message, timestamp, branch } = event;
+      console.log(`Event: ${node} → ${status}`, message);
+
+      // Remove stale tooltip visuals when next event arrives.
+      clearAllTooltips();
+
+      const incomingSessionId = resolveSessionId(event);
+      if (node === 'INPUT' || node === 'USER_INPUT') {
+        startNewSession(incomingSessionId);
+      } else if (incomingSessionId && currentSessionId && incomingSessionId !== currentSessionId) {
+        startNewSession(incomingSessionId);
+      } else if (!currentSessionId) {
+        startNewSession(incomingSessionId);
+      }
+
+      // Map node to element id
+      const nodeId = nodeStateMap[node];
+      if (!nodeId) {
+        console.warn(`Unknown node: ${node}`);
+        return;
+      }
+
+      const nodeEl = document.getElementById(nodeId);
+      if (!nodeEl) {
+        console.warn(`Node element not found: ${nodeId}`);
+        return;
+      }
+
+      addActiveNode(nodeId);
+      addIncomingActiveEdges(nodeId);
+
+      // Special handling for CONFIDENCE decision node to highlight branches
+      if (node === 'CONFIDENCE') {
+        // Update confidence node state
+        updateNodeState(nodeEl, status, message, node);
+
+        // Branch logic comes from backend branch field first; fallback to message text.
+        const branchLow = branch === 'low' || (message && message.toLowerCase().includes('low'));
+        const branchHigh = branch === 'high' || (message && message.toLowerCase().includes('high'));
+
+        if (status === 'active' && branchLow) {
+          activeBranch = 'low';
+          highlightBranch('low');
+          // also pulse web_search node briefly
+          const wsEl = document.getElementById('web_search');
+          if (wsEl) {
+            wsEl.classList.remove('node-idle');
+            wsEl.classList.add('node-active');
+            const dot = wsEl.querySelector('.status-dot'); if (dot) dot.classList.add('pulse');
+          }
+        }
+
+        // If high confidence, highlight direct output path
+        if ((status === 'success' && branchHigh) || branchHigh) {
+          activeBranch = 'high';
+          highlightBranch('high');
+        }
+
+        // Only the selected branch should stay active.
+        if (activeBranch === 'high') {
+          activeEdges.add('confidence->text_output');
+          activeNodes.add('text_output');
+          activeNodes.delete('web_search');
+          activeEdges.delete('confidence->web_search');
+          activeEdges.delete('web_search->text_output');
+        } else if (activeBranch === 'low') {
+          activeEdges.add('confidence->web_search');
+          activeEdges.add('web_search->text_output');
+          activeNodes.add('web_search');
+          activeNodes.add('text_output');
+          activeEdges.delete('confidence->text_output');
+        }
+
+        markPathGreen();
+        applyPathFocus();
+
+        return;
+      }
+
+      // Regular node update
+      updateNodeState(nodeEl, status, message, node);
+
+      // Keep derived lane outputs active for clearer flow
+      if (node === 'BRAIN_TUMOR_AGENT') updateNodeState(document.getElementById('brain_prediction'), status, 'Brain prediction ready', 'BRAIN_TUMOR_AGENT');
+      if (node === 'CHEST_XRAY_AGENT') updateNodeState(document.getElementById('chest_prediction'), status, 'Chest prediction ready', 'CHEST_XRAY_AGENT');
+      if (node === 'SKIN_LESION_AGENT') {
+        updateNodeState(document.getElementById('skin_segmentation'), status, 'Segmentation generated', 'SKIN_LESION_AGENT');
+        updateNodeState(document.getElementById('skin_mask'), status, 'Mask generated', 'SKIN_LESION_AGENT');
+      }
+      if (node === 'CONVERSATION_AGENT') updateNodeState(document.getElementById('conversation_output'), status, 'Conversation response ready', 'CONVERSATION_AGENT');
+      if (node === 'RAG_AGENT' || node === 'WEB_SEARCH_AGENT' || node === 'WEB_SEARCH_PROCESSOR_AGENT') updateNodeState(document.getElementById('text_output'), status, 'Text path updated', node);
+
+      markPathGreen();
+      if (node === 'OUTPUT' && (status === 'success' || status === 'error')) {
+        sessionPathComplete = true;
+      }
+      applyPathFocus();
+    }
+
+    function updateNodeState(nodeEl, status, message, nodeName) {
+      const config = stateColors[status] || stateColors['idle'];
+
+      // Update node appearance
+      nodeEl.classList.remove('node-idle', 'node-active', 'node-success', 'node-error');
+      nodeEl.classList.add(`node-${status}`);
+
+      // Keep category background unless path-active override class applies.
+      nodeEl.style.background = '';
+      const dotEl = nodeEl.querySelector('.status-dot');
+      if (dotEl) {
+        dotEl.style.background = config.dot;
+        if (config.animation === 'pulse') {
+          dotEl.classList.add('pulse');
+        } else {
+          dotEl.classList.remove('pulse');
+        }
+      }
+
+      // Animate incoming arrow if active
+      if (status === 'active') {
+        animateIncomingArrow(nodeEl);
+      }
+
+      // Display message below node
+      if (message) {
+        displayNodeMessage(nodeEl, message, nodeName);
+      }
+    }
+
+    function animateIncomingArrow(nodeEl) {
+      const incoming = document.querySelectorAll(`.connector[data-conn$="->${nodeEl.id}"]`);
+      incoming.forEach((el) => {
+        el.classList.add('active-connector');
+        setTimeout(() => el.classList.remove('active-connector'), 900);
+      });
+    }
+
+    function displayNodeMessage(nodeEl, message, nodeName) {
+      // Remove existing tooltip for this node before creating a new one
+      removeNodeTooltip(nodeEl);
+
+      // Create message element with emoji
+      const emoji = nodeEmojis[nodeName] || '';
+      const msgEl = document.createElement('div');
+      msgEl.className = 'node-message';
+      msgEl.textContent = `${emoji} ${message}`;
+      nodeEl.appendChild(msgEl);
+
+      // Auto-remove after 2 seconds
+      const timeoutId = setTimeout(() => {
+        if (msgEl.parentNode) msgEl.remove();
+        nodeTooltipTimers.delete(nodeEl.id);
+      }, 2000);
+      nodeTooltipTimers.set(nodeEl.id, timeoutId);
+    }
+
+    function removeNodeTooltip(nodeEl) {
+      const timeoutId = nodeTooltipTimers.get(nodeEl.id);
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+        nodeTooltipTimers.delete(nodeEl.id);
+      }
+      const oldMsg = nodeEl.querySelector('.node-message');
+      if (oldMsg) oldMsg.remove();
+    }
+
+    function clearAllTooltips() {
+      document.querySelectorAll('.node').forEach(removeNodeTooltip);
+    }
+
+    function clearBranchHighlights() {
+      document.querySelectorAll('.connector.branch-high, .connector.branch-low').forEach((c) => {
+        c.classList.remove('active-connector', 'branch-active', 'is-dim');
+      });
+      document.querySelectorAll('.node').forEach((n) => n.classList.remove('is-dim'));
+      document.getElementById('hint-high')?.classList.remove('hint-active');
+      document.getElementById('hint-low')?.classList.remove('hint-active');
+    }
+
+    function highlightBranch(which) {
+      clearBranchHighlights();
+      const high = document.querySelectorAll('.connector.branch-high');
+      const low = document.querySelectorAll('.connector.branch-low');
+      if (which === 'high') {
+        high.forEach((c) => c.classList.add('branch-active', 'active-connector'));
+        low.forEach((c) => c.classList.add('is-dim'));
+        high.forEach((c) => activeEdges.add(c.getAttribute('data-conn')));
+        document.getElementById('hint-high')?.classList.add('hint-active');
+        document.getElementById('hint-low')?.classList.remove('hint-active');
+        addActiveNode('text_output');
+      } else if (which === 'low') {
+        low.forEach((c) => c.classList.add('branch-active', 'active-connector'));
+        high.forEach((c) => c.classList.add('is-dim'));
+        low.forEach((c) => activeEdges.add(c.getAttribute('data-conn')));
+        document.getElementById('hint-low')?.classList.add('hint-active');
+        document.getElementById('hint-high')?.classList.remove('hint-active');
+        addActiveNode('web_search');
+        addActiveNode('text_output');
+      }
+    }
+
+    function resetVisualizationState() {
+      resetSessionState();
+    }
+
+    function displayMessage(source, text, type) {
+      console.log(`[${source}] ${text}`);
+    }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      drawConnectors();
+      resetVisualizationState();
+
+      window.addEventListener('resize', drawConnectors);
+      window.addEventListener('beforeunload', resetVisualizationState);
+
+      initWebSocket();
+    });
+  </script>
+  </div>
+</body>
+</html>
